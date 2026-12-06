@@ -8,12 +8,19 @@ workflows:
     max_build_duration: 60
     integrations:
       app_store_connect: Codemagic
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
 
     environment:
       vars:
         BUNDLE_ID: com.comicbookhistorians.pulptopanels
-      node: 20
-      xcode: latest
+      node: 22
+      xcode: 27.2
       cocoapods: default
     scripts:
       - name: Arrange files
@@ -93,7 +100,9 @@ workflows:
         script: npm install
       - name: Create the iOS project
         script: |
-          npx cap add ios
+          # Capacitor 8 makes Swift Package projects unless told otherwise. This build
+          # uses the CocoaPods layout (App.xcworkspace), so ask for it by name.
+          npx cap add ios --packagemanager CocoaPods
           node scripts/postadd.js
           # Apple requires a minimum iOS version of 15 or later.
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
@@ -101,6 +110,12 @@ workflows:
           grep -n "IPHONEOS_DEPLOYMENT_TARGET\|platform :ios" ios/App/App.xcodeproj/project.pbxproj ios/App/Podfile
           npx capacitor-assets generate --ios
           npx cap sync ios
+          # Xcode 27 refuses any target set below iOS 15, including pods.
+          if [ -f ios/App/Pods/Pods.xcodeproj/project.pbxproj ]; then
+            sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = (9|1[0-4])\.[0-9]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
+          fi
+          echo "Scene lifecycle entries in Info.plist:"; grep -c "UIApplicationSceneManifest" ios/App/App/Info.plist || true
+          ls ios/App/App | head -20
       - name: Apply signing
         script: |
           set -e
@@ -210,9 +225,16 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.5
+          agvtool new-marketing-version 1.6
       - name: Build
-        script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"
+        script: |
+          if ! xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"; then
+            echo ""
+            echo "==================== WHY THE BUILD FAILED ===================="
+            grep -h -E "error:|error :|fatal error|is set to .* but the range" -r /tmp/xcodebuild_logs 2>/dev/null | sort -u | head -40
+            echo "=============================================================="
+            exit 1
+          fi
     cache:
       cache_paths:
         - $HOME/signkey
@@ -222,3 +244,4 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: false
+        submit_to_app_store: true
