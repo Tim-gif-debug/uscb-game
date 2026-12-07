@@ -131,31 +131,34 @@ workflows:
           fi
           echo "Distribution certificates on the Apple account right now:"
           app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION || true
-          MATCH=$(app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION --certificate-key=@file:"$KEY" --json | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))' || echo 0)
-          echo "Certificates made from the cached key: $MATCH"
-          if [ "$MATCH" = "0" ]; then
-            echo "Apple allows only a few Distribution certificates, so old ones are removed to make room."
+          fetch_signing() {
+            app-store-connect fetch-signing-files "$BUNDLE_ID" \
+              --type IOS_APP_STORE \
+              --create \
+              --certificate-key=@file:"$KEY"
+          }
+          if ! fetch_signing; then
+            echo ""
+            echo "Could not get signing files on the first try."
+            echo "Apple allows only a few Distribution certificates, so the old ones are revoked to make room, then the build tries once more."
             IDS=$(app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION --json | python3 -c 'import json,sys; [print(c["id"]) for c in json.load(sys.stdin)]' || true)
             for id in $IDS; do
-              echo "Removing certificate $id"
-              app-store-connect certificates delete "$id" --ignore-not-found || echo "Could not remove $id (the API key may lack permission)"
+              echo "Revoking certificate $id"
+              app-store-connect certificates delete "$id" --ignore-not-found || echo "Could not revoke $id (the API key may lack permission)"
             done
             PIDS=$(app-store-connect profiles list --type IOS_APP_STORE --json | python3 -c 'import json,sys; [print(p["id"]) for p in json.load(sys.stdin) if p.get("attributes",{}).get("profileState")!="ACTIVE"]' || true)
             for id in $PIDS; do
               echo "Removing invalid profile $id"
               app-store-connect profiles delete "$id" --ignore-not-found || true
             done
-          fi
-          if ! app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE \
-            --create \
-            --certificate-key=@file:"$KEY"; then
-            echo ""
-            echo "Could not create the certificate or profile."
-            echo "If Apple said you already have a current Distribution certificate, open"
-            echo "https://developer.apple.com/account/resources/certificates/list and revoke the"
-            echo "Distribution certificates, then start the build again."
-            exit 1
+            if ! fetch_signing; then
+              echo ""
+              echo "Could not create the certificate or profile."
+              echo "If Apple said you already have a current Distribution certificate, open"
+              echo "https://developer.apple.com/account/resources/certificates/list and revoke the"
+              echo "Distribution certificates, then start the build again."
+              exit 1
+            fi
           fi
           keychain initialize
           keychain add-certificates
