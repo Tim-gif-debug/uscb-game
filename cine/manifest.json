@@ -2,7 +2,7 @@
  "clips": [
   {
    "name": "g1938",
-   "md5": "f5c5c4826b4ce60968c06214cedd6bb9",
+   "md5": "70bb48663973177de3ed59120deee708",
    "caps": [
     {
      "from": 18,
@@ -22,14 +22,15 @@
     }
    ],
    "look": "max",
-   "samples": 192
+   "samples": 192,
+   "parts": 3
   }
  ],
  "stop": false,
  "workers": 3,
  "code": {
-  "runner.py": "f7f4be90dfb8ddd58fc4be6e352c7715",
+  "runner.py": "fac4039e64b405eea4830b0ef16bb1f5",
   "cine_job.py": "27e95b757231f72db4c847053557520a"
  },
- "assets": "9504e16e4e9449ea90fef0c2b86c60dc"
+ "assets": "ee21a08355a4a68ba11760c4301203ca"
 }

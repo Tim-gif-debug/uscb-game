@@ -4,7 +4,7 @@
 # on 127.0.0.1:8765 so they can be collected.
 import bpy, subprocess, os, sys, time, json, hashlib, threading, urllib.request, shutil
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-VERSION = 2
+VERSION = 3
 d = os.path.dirname(os.path.abspath(__file__)); B = bpy.app.binary_path; job = os.path.join(d, 'cine_job.py')
 BASE = 'https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/cinematics/cine/'
 FR = list(range(1, 217)); NOWIN = 0x08000000
@@ -95,11 +95,17 @@ def sync_assets(man):
                 open(mk, 'w').write(a['m']); got += 1
             except Exception as e: bad += 1
             continue
-        if os.path.exists(p) and (('m' not in a) or md5(p) == a['m']): continue
+        if os.path.exists(p) and ('s' in a or ('m' not in a) or md5(p) == a['m']): continue
         os.makedirs(os.path.dirname(p), exist_ok=True)
         try:
             if 'local' in a: shutil.copyfile(os.path.join(sysdata, *a['local'].split('/')), p); got += 1; continue
             b = fetch(a['u'])
+            if 's' in a:                         # a big library texture, checked by sha256 and kept as a reduced copy
+                if hashlib.sha256(b).hexdigest() != a['s']: bad += 1; continue
+                tmp = p + '.orig' + os.path.splitext(a['u'])[1]; open(tmp, 'wb').write(b)
+                im = bpy.data.images.load(tmp); w_, h_ = im.size; mx = int(a.get('scale', 1024))
+                if max(w_, h_) > mx: im.scale(max(1, mx*w_//max(w_, h_)), max(1, mx*h_//max(w_, h_)))
+                im.filepath_raw = p; im.file_format = 'JPEG' if p.lower().endswith(('.jpg', '.jpeg')) else 'PNG'; im.save(); bpy.data.images.remove(im); os.remove(tmp); got += 1; continue
             if hashlib.md5(b).hexdigest() != a['m']: bad += 1; continue
             open(p, 'wb').write(b); got += 1
         except Exception as e: bad += 1
@@ -139,7 +145,8 @@ def clip(c, man):
     done = json.load(open(tag)) if os.path.exists(tag) else {}
     CUR['clip'] = name; CUR['stage'] = 'download'; os.makedirs(out, exist_ok=True); t0 = time.time()
     if not os.path.exists(blend) or md5(blend) != c['md5']:
-        data = fetch(BASE + name + '.blend')
+        np_ = int(c.get('parts', 0))
+        data = b''.join(fetch(BASE + '%s.blend.p%02d' % (name, k)) for k in range(np_)) if np_ else fetch(BASE + name + '.blend')
         if hashlib.md5(data).hexdigest() != c['md5']: st('%s: file on GitHub does not match the manifest yet' % name); return False
         open(blend, 'wb').write(data)
     src = os.path.join(out, 'src.md5'); old = open(src).read().strip() if os.path.exists(src) else None
