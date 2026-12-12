@@ -628,7 +628,7 @@
    "samples": 144
   }
  ],
- "stop": false,
+ "stop": true,
  "workers": 3,
  "close_apps": {
   "id": "comfy-lmstudio-1212",
