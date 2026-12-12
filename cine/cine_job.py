@@ -5,9 +5,11 @@ import numpy as np
 A = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
 def arg(k, d=None): return A[A.index(k)+1] if k in A else d
 BLEND = arg('--blend'); OUT = arg('--out'); SCALE = int(arg('--scale', '100')); DEV = arg('--device', 'GPU')
-STAGES = arg('--stage', 'raw,mask,post,video').split(','); CAPS = arg('--caps'); SAMPLES = int(arg('--samples', '24'))
+STAGES = arg('--stage', 'raw,mask,post,video').split(','); CAPS = arg('--caps')
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 S = bpy.context.scene
+LOOK = arg('--look', S.get('look', 'toon'))     # 'toon': flat comic with halftone; 'max': full path tracing, graded in post
+SAMPLES = int(arg('--samples', '160' if LOOK == 'max' else '24'))
 FR = [int(x) for x in arg('--frames').split(',')] if arg('--frames') else list(range(S.frame_start, S.frame_end+1, int(arg('--step', '1'))))
 for d in ('raw', 'mask', 'final'): os.makedirs(os.path.join(OUT, d), exist_ok=True)
 LOG = os.path.join(OUT, 'progress.txt')
@@ -25,7 +27,12 @@ def device():
                 gp = [d for d in p.devices if d.type == t]
                 if gp:
                     for d in p.devices: d.use = (d.type == t)
-                    S.cycles.device = 'GPU'; log('device '+t+' '+gp[0].name); return
+                    S.cycles.device = 'GPU'
+                    if LOOK == 'max':
+                        S.cycles.use_denoising = True; S.cycles.use_adaptive_sampling = True; S.cycles.adaptive_threshold = .015
+                        try: S.cycles.denoiser = 'OPTIX' if t == 'OPTIX' else 'OPENIMAGEDENOISE'
+                        except Exception as e: log('denoiser: %s' % e)
+                    log('device '+t+' '+gp[0].name+' look '+LOOK+' samples %d' % SAMPLES); return
             except Exception as e: log('device fail '+t+' '+str(e))
     S.cycles.device = 'CPU'; S.render.threads_mode = 'AUTO'; log('device CPU')
 def pass_(kind):
@@ -77,8 +84,38 @@ def comic_post(a, m3, f, n0, n1):
     # fade in from black, out to black (frames counted inside the clip)
     k = min(1, (f-n0)/14.0) if f-n0 < 14 else (min(1, (n1-f)/18.0) if n1-f < 18 else 1)
     return np.clip(out, 0, 1)*max(0, k)
+def _blur(x, r):
+    """box blur by running sums, twice, on a float32 image (H, W, C)"""
+    for _ in range(2):
+        for ax in (0, 1):
+            p = np.concatenate([np.repeat(np.take(x, [0], axis=ax), r+1, axis=ax), x, np.repeat(np.take(x, [-1], axis=ax), r, axis=ax)], axis=ax)
+            c = np.cumsum(p, axis=ax, dtype=np.float32); n = x.shape[ax]
+            x = (np.take(c, range(2*r+1, 2*r+1+n), axis=ax) - np.take(c, range(0, n), axis=ax))/(2*r+1)
+    return x
+def grade_max(a, f, n0, n1):
+    """the engine's own finishing pass for the path-traced look: bloom, soft contrast, vignette, moving grain, fades"""
+    h, w = a.shape[:2]; lum = a @ np.array([.3, .59, .11], np.float32)
+    k = 4; hh, ww = h//k*k, w//k*k
+    small = a[:hh, :ww].reshape(hh//k, k, ww//k, k, 3).mean(axis=(1, 3)); sl = small @ np.array([.3, .59, .11], np.float32)
+    glow = small*np.clip((sl-.72)/.28, 0, 1)[..., None]
+    g = _blur(glow, max(2, int(w/k*.018))) * .55 + _blur(glow, max(4, int(w/k*.06))) * .45
+    gl = np.repeat(np.repeat(g, k, axis=0), k, axis=1); G = np.zeros_like(a); G[:hh, :ww] = gl
+    out = 1 - (1 - a)*(1 - np.clip(G*.5, 0, 1))                    # screen the glow over the picture
+    out = out + (out - .5)*.06*(1 - np.abs(out - .5)*2)            # a touch more contrast in the mid tones
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); r2 = ((xx - w/2)/(w*.62))**2 + ((yy - h/2)/(h*.62))**2
+    out = out*(1 - .22*np.clip(r2, 0, 1.6)**1.3)[..., None]
+    rng = np.random.default_rng(f); out += rng.standard_normal((h, w, 1)).astype(np.float32)*1.6/255.
+    kf = min(1, (f-n0)/14.0) if f-n0 < 14 else (min(1, (n1-f)/18.0) if n1-f < 18 else 1)
+    return np.clip(out, 0, 1)*max(0, kf)
 def post():
     t0 = time.time(); n0, n1 = S.frame_start, S.frame_end
+    if LOOK == 'max':
+        for i, f in enumerate(FR):
+            p = os.path.join(OUT, 'final', '%04d.png' % f)
+            if os.path.exists(p): continue
+            save(grade_max(load(os.path.join(OUT, 'raw', '%04d.png' % f)), f, n0, n1), p)
+            if i % 20 == 0: log('grade %d/%d' % (i+1, len(FR)))
+        log('grade done %.0fs' % (time.time()-t0)); return
     for i, f in enumerate(FR):
         p = os.path.join(OUT, 'final', '%04d.png' % f)
         if os.path.exists(p): continue
@@ -117,7 +154,7 @@ def video():
 try:
     log('start frames=%d scale=%d stages=%s' % (len(FR), SCALE, STAGES)); device()
     if 'raw' in STAGES: pass_('raw')
-    if 'mask' in STAGES: mask_setup(); pass_('mask')
+    if 'mask' in STAGES and LOOK != 'max': mask_setup(); pass_('mask')
     if 'post' in STAGES: post()
     if 'video' in STAGES: video()
     log('ALLDONE')
