@@ -1,10 +1,10 @@
-# Render runner v4. Runs on the desktop inside a background Blender:  blender -b -P runner.py
+# Render runner v5. Runs on the desktop inside a background Blender:  blender -b -P runner.py
 # It reads cine/manifest.json on the cinematics branch before every clip, keeps its own code and the asset
 # library in step with that manifest, renders one clip at a time on the graphics card, and serves the results
 # on 127.0.0.1:8765 so they can be collected.
 import bpy, subprocess, os, sys, time, json, hashlib, threading, urllib.request, shutil
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-VERSION = 4
+VERSION = 5
 d = os.path.dirname(os.path.abspath(__file__)); B = bpy.app.binary_path; job = os.path.join(d, 'cine_job.py')
 BASE = 'https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/cinematics/cine/'
 FR = list(range(1, 217)); NOWIN = 0x08000000
@@ -127,6 +127,28 @@ def gpu():
         r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=8, creationflags=NOWIN)
         u, t = [int(x) for x in r.stdout.strip().split('\n')[0].split(',')]; return u, t
     except Exception: return None
+def ps(cmd):
+    return subprocess.run(['powershell', '-NoProfile', '-Command', cmd], capture_output=True, text=True, timeout=60, creationflags=NOWIN).stdout.strip()
+def close_apps(man):
+    """apps the user asked to have closed while rendering (once per request id, so reopening them later is left alone)"""
+    req = man.get('close_apps')
+    if not req or not req.get('id'): return
+    tag = os.path.join(d, 'closed_apps.json'); done = json.load(open(tag)) if os.path.exists(tag) else []
+    if req['id'] in done: return
+    names = [x.replace("'", '') for x in req.get('names', [])]; cmds = [x.replace("'", '') for x in req.get('cmdline', [])]
+    cond = ' -or '.join(["$_.Name -like '%s'" % x for x in names] + ["$_.CommandLine -like '%s'" % x for x in cmds])
+    if cond:
+        try:
+            out = ps("$p = Get-CimInstance Win32_Process | Where-Object { %s }; $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.Name } | Sort-Object -Unique" % cond)
+            st('closed apps (%s): %s' % (req['id'], ', '.join(out.split()) or 'none were running'))
+        except Exception as e: st('close apps: %r' % e)
+    done.append(req['id']); json.dump(done, open(tag, 'w'))
+def clear_strays():
+    """render jobs left from an earlier runner hold graphics memory and slow everything down"""
+    try:
+        out = ps("$p = Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'blender.exe' -and $_.CommandLine -like '*cine_job.py*' }; $p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }")
+        if out: st('stopped %d leftover render job(s)' % len(out.split()))
+    except Exception as e: st('clear strays: %r' % e)
 def workers(name, frames, n, look, samples):
     """render workers share one frame list and claim frames one at a time. The first worker starts alone; once it has
     rendered two frames its graphics memory is measured and only as many more workers start as fit in what is free,
@@ -150,6 +172,14 @@ def workers(name, frames, n, look, samples):
     except Exception as e: st('%s worker sizing: %r' % (name, e))
     for i in range(extra):
         if ws[0].poll() is None: ws.append(launch(i + 1)); time.sleep(20)
+    foot = locals().get('foot', 1700)
+    while any(w.poll() is None for w in ws):      # if graphics memory frees up later (another app closed), more workers join
+        time.sleep(30)
+        if len(ws) >= n or ws[0].poll() is not None or look != 'max': continue
+        g = gpu()
+        if g and g[1] - g[0] - 500 > foot and count(name, 'raw') < len(FR) - 6:
+            ws.append(launch(len(ws))); st('%s: graphics memory freed up, worker %d joins' % (name, len(ws)))
+            time.sleep(60)
     for w in ws: w.wait()
 def clear(name, kinds):
     for k in kinds:
@@ -162,6 +192,8 @@ def needs(c):
     done = json.load(open(tag)) if os.path.exists(tag) else {}
     return not (done.get('md5') == c['md5'] and done.get('caps') == ch and size(os.path.join(d, name, name + '_review.mp4')))
 def clip(c, man):
+    global FR
+    FR = list(range(1, int(c.get('frames', 216)) + 1))      # clips can be shorter than nine seconds
     name = c['name']; out = os.path.join(d, name); blend = os.path.join(d, name + '.blend'); caps = os.path.join(d, 'caps_' + name + '.json')
     look = c.get('look', 'toon'); samples = int(c.get('samples', 160 if look == 'max' else 24)); n = int(c.get('workers', man.get('workers', 3)))
     ch = hashlib.md5(json.dumps(c.get('caps', []), sort_keys=True).encode()).hexdigest()
@@ -193,14 +225,14 @@ def clip(c, man):
         st('%s done in %.0fs (%s, %d samples, %d workers): %d bytes, review %d bytes' % (name, time.time() - t0, look, samples, n, size(mp), size(rv))); return True
     st('%s FAILED at the video step' % name); return False
 try:
-    st('RUNNER v%d START' % VERSION); t_start = time.time(); failed = {}
+    st('RUNNER v%d START' % VERSION); t_start = time.time(); failed = {}; clear_strays()
     while time.time() - t_start < 7 * 24 * 3600:
         CUR['clip'] = None; CUR['stage'] = 'idle'
         try: man = json.loads(fetch(BASE + 'manifest.json').decode('utf-8')); CUR['manifest'] = len(man.get('clips', [])); CUR['note'] = ''
         except Exception as e: man = None; CUR['note'] = 'manifest: %r' % e
         if man:
             if man.get('stop'): st('STOP requested'); break
-            try: sync_code(man); sync_assets(man)
+            try: sync_code(man); close_apps(man); sync_assets(man)
             except Exception as e:
                 import traceback; st('sync ERROR ' + traceback.format_exc()[-500:])
             todo = [c for c in man.get('clips', []) if needs(c) and failed.get(c['name'] + c['md5'], 0) < 2]
