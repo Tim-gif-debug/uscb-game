@@ -351,6 +351,72 @@
      "wrap": 0.86
     }
    ]
+  },
+  {
+   "name": "y1960",
+   "md5": "c594a615f6bf000914825c56139a2974",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1960. Comics sell from wire racks in drugstores and at newsstands.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "A dime still buys one, though not for much longer.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1985",
+   "md5": "fa3b95e9625be28890565953ba6ac2dc",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1985. The stories turn dark.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Writers take the hero apart to see what is inside.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1989",
+   "md5": "3640fae6ae8e6608df67fa54fe060f39",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "November 9, 1989. The Berlin Wall opens.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "People climb on top with hammers. Within days, cranes lift out the slabs.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
   }
  ],
  "stop": false
