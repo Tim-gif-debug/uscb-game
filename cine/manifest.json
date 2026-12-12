@@ -6,19 +6,19 @@
    "caps": [
     {
      "from": 18,
-     "to": 98,
+     "to": 102,
      "text": "July 20, 1969. Two men walk on the moon.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
-     "from": 112,
+     "from": 118,
      "to": 206,
      "text": "More than half a billion people watch. The comics can wait until morning.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   },
@@ -29,18 +29,18 @@
     {
      "from": 18,
      "to": 102,
-     "text": "1954. Parents and children have been burning comic books in schoolyards since 1948.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "text": "1954. For years parents and children have burned comic books in schoolyards.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
      "from": 118,
      "to": 206,
      "text": "This spring the Senate holds hearings on comics.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   },
@@ -50,19 +50,19 @@
    "caps": [
     {
      "from": 18,
-     "to": 100,
+     "to": 102,
      "text": "1938. A new kind of hero reaches the newsstand, in a costume, for a dime.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
-     "from": 116,
+     "from": 118,
      "to": 206,
      "text": "Within two years the racks are full of them.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   },
@@ -72,19 +72,19 @@
    "caps": [
     {
      "from": 18,
-     "to": 104,
-     "text": "1956. An editor brings back a hero of the 1940s and gives him a new origin out of science fiction.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "to": 102,
+     "text": "1956. An editor gives a 1940s hero’s name to a new man with a science fiction origin.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
-     "from": 120,
+     "from": 118,
      "to": 206,
      "text": "The Silver Age begins.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   },
@@ -94,19 +94,19 @@
    "caps": [
     {
      "from": 18,
-     "to": 100,
+     "to": 102,
      "text": "1991. One first issue ships with five different covers.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
-     "from": 116,
+     "from": 118,
      "to": 206,
      "text": "Buyers take all five, and it sells in the millions.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   },
@@ -116,19 +116,107 @@
    "caps": [
     {
      "from": 18,
+     "to": 102,
+     "text": "1998. A little-known comic book hero opens in theaters and makes money.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 118,
+     "to": 206,
+     "text": "The studios start buying more.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1933",
+   "md5": "5fd80a2270e96cf2f926e80eb943a2b1",
+   "caps": [
+    {
+     "from": 18,
      "to": 100,
-     "text": "1998. A comic book hero opens in theaters and makes money.",
-     "y": 0.1,
-     "size": 46,
-     "wrap": 0.84
+     "text": "1933. A printer folds Sunday newspaper comics down into a booklet.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     },
     {
      "from": 116,
      "to": 206,
-     "text": "The studios start buying more.",
-     "y": 0.09,
-     "size": 46,
-     "wrap": 0.84
+     "text": "A soap company gives the copies away. The next year one like it sells for a dime.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1941",
+   "md5": "fb75b291860cba7da1a443dd893f0a6a",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "December 7, 1941. An announcer breaks into the Sunday afternoon program.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "By the next afternoon the country is at war.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1963",
+   "md5": "feacdc5b4b46c23f9998d454e7ad14f8",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "November 22, 1963. The networks break in with a bulletin from Dallas.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "For four days the country stays in front of the television.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y2000",
+   "md5": "bb944bca385f58a92a89feb95e6c3232",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "January 1, 2000. The year turns over and the computers keep running.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "A comic sells a fraction of what it sold ten years ago.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
     }
    ]
   }
