@@ -1,10 +1,10 @@
-# Render runner v5. Runs on the desktop inside a background Blender:  blender -b -P runner.py
+# Render runner v6. Runs on the desktop inside a background Blender:  blender -b -P runner.py
 # It reads cine/manifest.json on the cinematics branch before every clip, keeps its own code and the asset
 # library in step with that manifest, renders one clip at a time on the graphics card, and serves the results
 # on 127.0.0.1:8765 so they can be collected.
 import bpy, subprocess, os, sys, time, json, hashlib, threading, urllib.request, shutil
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-VERSION = 5
+VERSION = 6
 d = os.path.dirname(os.path.abspath(__file__)); B = bpy.app.binary_path; job = os.path.join(d, 'cine_job.py')
 BASE = 'https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/cinematics/cine/'
 FR = list(range(1, 217)); NOWIN = 0x08000000
@@ -216,7 +216,7 @@ def clip(c, man):
     m = missing(name, look)
     if m: st('%s retry %d frames' % (name, len(m))); workers(name, m, max(1, n-1), look, samples); m = missing(name, look)
     if m: st('%s FAILED, %d frames missing' % (name, len(m))); return False
-    CUR['stage'] = 'video'; common = ['--blend', blend, '--out', out, '--device', 'GPU', '--look', look, '--caps', caps]
+    CUR['stage'] = 'video'; common = ['--blend', blend, '--out', out, '--device', 'GPU', '--look', look, '--caps', caps, '--frames', ','.join(str(f) for f in FR)]
     run(common + ['--stage', 'post,video', '--name', name, '--crf', 'HIGH'], name + '_video_log.txt').wait()
     run(common + ['--stage', 'video', '--name', name + '_review', '--vscale', '60', '--crf', 'MEDIUM'], name + '_review_log.txt').wait()
     if size(mp) and size(rv):

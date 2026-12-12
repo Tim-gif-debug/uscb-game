@@ -120,7 +120,7 @@ def grade_max(a, f, n0, n1):
     kf = min(1, (f-n0)/14.0) if f-n0 < 14 else (min(1, (n1-f)/18.0) if n1-f < 18 else 1)
     return np.clip(out, 0, 1)*max(0, kf)
 def post():
-    t0 = time.time(); n0, n1 = S.frame_start, S.frame_end
+    t0 = time.time(); n0, n1 = (FR[0], FR[-1]) if arg('--frames') else (S.frame_start, S.frame_end)
     if LOOK == 'max':
         for i, f in enumerate(FR):
             p = os.path.join(OUT, 'final', '%04d.png' % f)
