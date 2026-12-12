@@ -178,7 +178,7 @@
   },
   {
    "name": "y1963",
-   "md5": "feacdc5b4b46c23f9998d454e7ad14f8",
+   "md5": "044ff59fdd4314fdae0a5b471dd431dc",
    "caps": [
     {
      "from": 18,
@@ -214,6 +214,138 @@
      "from": 116,
      "to": 206,
      "text": "A comic sells a fraction of what it sold ten years ago.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1945",
+   "md5": "03774773c87199db8df600437828db3e",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "August 1945. The war is over.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "The soldiers come home, and the hero comics start to slip.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1948",
+   "md5": "953e172cb365edf9eb9eac81bc8f500f",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1948. People stop on the sidewalk to watch television through a store window.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "It wants the same audience the comics have.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1970",
+   "md5": "314b77a5050cd7875829b491c32e3374",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1970. The news comes into the stories.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Fewer copies sell at the newsstand than a few years before.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y1980",
+   "md5": "548276f7582945397a7531a285373ba5",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1980. The quarters go into arcade machines now.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Comics are moving from the newsstand into shops of their own.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y2001",
+   "md5": "af29783ed734bc9ca85e473516eb874b",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "September 11, 2001.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Publishers put out benefit books for the families and the rescue workers.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
+  },
+  {
+   "name": "y2010",
+   "md5": "b607bae2a5b5d747046ad34f7e037a2d",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "2010. A comic page now fits on a sheet of glass.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Readers can buy an issue without leaving the house.",
      "y": 0.9,
      "size": 44,
      "wrap": 0.86
