@@ -24,7 +24,8 @@
    "look": "max",
    "samples": 144,
    "frames": 144,
-   "parts": 5
+   "parts": 5,
+   "rev": 2
   },
   {
    "name": "b1962",
@@ -50,7 +51,8 @@
    "look": "max",
    "samples": 144,
    "frames": 144,
-   "parts": 2
+   "parts": 2,
+   "rev": 2
   },
   {
    "name": "b1975",
@@ -76,7 +78,8 @@
    "look": "max",
    "samples": 144,
    "frames": 144,
-   "parts": 6
+   "parts": 6,
+   "rev": 2
   },
   {
    "name": "b1995",
@@ -102,7 +105,8 @@
    "look": "max",
    "samples": 144,
    "frames": 144,
-   "parts": 2
+   "parts": 2,
+   "rev": 2
   },
   {
    "name": "b2010",
@@ -128,7 +132,8 @@
    "look": "max",
    "samples": 144,
    "frames": 144,
-   "parts": 2
+   "parts": 2,
+   "rev": 2
   },
   {
    "name": "y1941",
@@ -638,8 +643,8 @@
   ]
  },
  "code": {
-  "runner.py": "eca5675e2171d7ff1711cbe7b8be0e58",
+  "runner.py": "c8e2c97389ead859039a0e92180be8b3",
   "cine_job.py": "74124d6442274307f4d139566ceb1435"
  },
- "assets": "5e85d3a84ca034b0c811440039f66da2"
+ "assets": "21f9b644ad1e9c8bd9dd3e6d940e42c9"
 }

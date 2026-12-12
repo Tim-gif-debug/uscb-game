@@ -1,10 +1,10 @@
-# Render runner v6. Runs on the desktop inside a background Blender:  blender -b -P runner.py
+# Render runner v7. Runs on the desktop inside a background Blender:  blender -b -P runner.py
 # It reads cine/manifest.json on the cinematics branch before every clip, keeps its own code and the asset
 # library in step with that manifest, renders one clip at a time on the graphics card, and serves the results
 # on 127.0.0.1:8765 so they can be collected.
 import bpy, subprocess, os, sys, time, json, hashlib, threading, urllib.request, shutil
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-VERSION = 6
+VERSION = 7
 d = os.path.dirname(os.path.abspath(__file__)); B = bpy.app.binary_path; job = os.path.join(d, 'cine_job.py')
 BASE = 'https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/cinematics/cine/'
 FR = list(range(1, 217)); NOWIN = 0x08000000
@@ -82,7 +82,7 @@ def sync_assets(man):
     for i, a in enumerate(lst):
         p = os.path.join(d, 'assets', *a['p'].split('/')); CUR['assets'] = '%d/%d' % (i+1, len(lst))
         if 'zip' in a:                         # a folder of small files delivered as one archive
-            mk = os.path.join(p, '.md5')
+            mk = os.path.join(p, a.get('mark', '.md5'))
             if os.path.exists(mk) and open(mk).read().strip() == a['m']: continue
             try:
                 b = fetch(a['zip'])
@@ -190,7 +190,7 @@ def clear(name, kinds):
 def needs(c):
     name = c['name']; tag = os.path.join(d, name, 'done.json'); ch = hashlib.md5(json.dumps(c.get('caps', []), sort_keys=True).encode()).hexdigest()
     done = json.load(open(tag)) if os.path.exists(tag) else {}
-    return not (done.get('md5') == c['md5'] and done.get('caps') == ch and size(os.path.join(d, name, name + '_review.mp4')))
+    return not (done.get('md5') == c['md5'] and done.get('caps') == ch and done.get('rev', 0) == c.get('rev', 0) and size(os.path.join(d, name, name + '_review.mp4')))
 def clip(c, man):
     global FR
     FR = list(range(1, int(c.get('frames', 216)) + 1))      # clips can be shorter than nine seconds
@@ -206,7 +206,7 @@ def clip(c, man):
         if hashlib.md5(data).hexdigest() != c['md5']: st('%s: file on GitHub does not match the manifest yet' % name); return False
         open(blend, 'wb').write(data)
     src = os.path.join(out, 'src.md5'); old = open(src).read().strip() if os.path.exists(src) else None
-    if old != c['md5']: clear(name, ('raw', 'mask', 'final'))
+    if old != c['md5'] or done.get('rev', 0) != c.get('rev', 0): clear(name, ('raw', 'mask', 'final'))
     for p in (mp, rv):
         if os.path.exists(p): os.remove(p)
     if os.path.exists(tag): os.remove(tag)
@@ -221,7 +221,7 @@ def clip(c, man):
     run(common + ['--stage', 'video', '--name', name + '_review', '--vscale', '60', '--crf', 'MEDIUM'], name + '_review_log.txt').wait()
     if size(mp) and size(rv):
         if count(name, 'final') == len(FR): clear(name, ('raw', 'mask'))
-        json.dump({'md5': c['md5'], 'caps': ch, 'look': look, 'secs': int(time.time() - t0), 'time': time.strftime('%m-%d %H:%M:%S')}, open(tag, 'w'))
+        json.dump({'md5': c['md5'], 'caps': ch, 'rev': c.get('rev', 0), 'look': look, 'secs': int(time.time() - t0), 'time': time.strftime('%m-%d %H:%M:%S')}, open(tag, 'w'))
         st('%s done in %.0fs (%s, %d samples, %d workers): %d bytes, review %d bytes' % (name, time.time() - t0, look, samples, n, size(mp), size(rv))); return True
     st('%s FAILED at the video step' % name); return False
 try:
