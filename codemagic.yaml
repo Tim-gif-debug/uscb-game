@@ -228,7 +228,7 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.9
+          agvtool new-marketing-version 1.10
       - name: Build
         script: |
           if ! xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"; then
