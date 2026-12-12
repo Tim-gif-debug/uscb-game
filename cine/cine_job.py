@@ -5,7 +5,7 @@ import numpy as np
 A = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
 def arg(k, d=None): return A[A.index(k)+1] if k in A else d
 BLEND = arg('--blend'); OUT = arg('--out'); SCALE = int(arg('--scale', '100')); DEV = arg('--device', 'GPU')
-STAGES = arg('--stage', 'raw,mask,post,video').split(','); CAPS = arg('--caps')
+STAGES = arg('--stage', 'raw,mask,post,video').split(','); CAPS = arg('--caps'); CLAIM = '--claim' in A
 bpy.ops.wm.open_mainfile(filepath=BLEND)
 S = bpy.context.scene
 LOOK = arg('--look', S.get('look', 'toon'))     # 'toon': flat comic with halftone; 'max': full path tracing, graded in post
@@ -35,14 +35,26 @@ def device():
                     log('device '+t+' '+gp[0].name+' look '+LOOK+' samples %d' % SAMPLES); return
             except Exception as e: log('device fail '+t+' '+str(e))
     S.cycles.device = 'CPU'; S.render.threads_mode = 'AUTO'; log('device CPU')
+def gpumem():
+    if DEV != 'GPU': return ''
+    try:
+        import subprocess
+        r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=8, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        return ', gpu memory %s MB' % r.stdout.strip().split('\n')[0].replace(', ', ' of ')
+    except Exception as e: return ''
 def pass_(kind):
     S.render.resolution_percentage = SCALE; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGB'
     t0 = time.time(); n = 0
     for f in FR:
         p = os.path.join(OUT, kind, '%04d.png' % f)
         if os.path.exists(p): continue
-        S.frame_set(f); S.render.filepath = p; bpy.ops.render.render(write_still=True); n += 1
-        if n % 10 == 0 or f == FR[-1]: log('%s %d/%d %.1fs/frame' % (kind, FR.index(f)+1, len(FR), (time.time()-t0)/n))
+        if CLAIM:                      # several workers share one frame list: the first to make the lock file renders the frame
+            try: os.close(os.open(p[:-4]+'.lock', os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            except FileExistsError: continue
+            except Exception as e: log('claim: %s' % e)
+        t1 = time.time(); S.frame_set(f); S.render.filepath = p; bpy.ops.render.render(write_still=True); n += 1
+        if kind == 'raw' and (n <= 4 or n % 10 == 0): log('frame %d in %.1fs%s' % (f, time.time()-t1, gpumem()))
+        if n % 10 == 0 or f == FR[-1]: log('%s %d/%d %.1fs/frame' % (kind, FR.index(f)+1, len(FR), (time.time()-t0)/max(n, 1)))
 def mask_setup():
     white = bpy.data.materials.new('MASKW'); white.use_nodes = True; nt = white.node_tree; nt.nodes.clear()
     t = nt.nodes.new('ShaderNodeBsdfToon'); t.component = 'DIFFUSE'; t.inputs['Size'].default_value = .72; t.inputs['Smooth'].default_value = 0

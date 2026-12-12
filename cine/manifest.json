@@ -24,13 +24,111 @@
    "look": "max",
    "samples": 192,
    "parts": 3
+  },
+  {
+   "name": "y1941",
+   "md5": "325b2e6e58cd9dde78e0fedefef999d6",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "December 7, 1941. An announcer breaks into the Sunday afternoon program.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "By the next afternoon the country is at war.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 192
+  },
+  {
+   "name": "y1933",
+   "md5": "75aa52b0a7d6ccbd209961d7ad246438",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1933. A printer folds Sunday newspaper comics down into a booklet.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "A soap company gives the copies away. The next year one like it sells for a dime.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 192
+  },
+  {
+   "name": "x1991",
+   "md5": "46f199c92cae778dfaf2fca014127746",
+   "caps": [
+    {
+     "from": 18,
+     "to": 102,
+     "text": "1991. One first issue ships with five different covers.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 118,
+     "to": 206,
+     "text": "Buyers take all five, and it sells in the millions.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 192,
+   "parts": 2
+  },
+  {
+   "name": "m1998",
+   "md5": "02072a2bd03db365ff87bb9ef47608bb",
+   "caps": [
+    {
+     "from": 18,
+     "to": 102,
+     "text": "1998. A little-known comic book hero opens in theaters and makes money.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 118,
+     "to": 206,
+     "text": "The studios start buying more.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 192,
+   "parts": 4
   }
  ],
  "stop": false,
  "workers": 3,
  "code": {
-  "runner.py": "fac4039e64b405eea4830b0ef16bb1f5",
-  "cine_job.py": "27e95b757231f72db4c847053557520a"
+  "runner.py": "30d4418847dac0857b375befdaa75e78",
+  "cine_job.py": "bcf27a7676d36cec867a9cddc00d4213"
  },
- "assets": "ee21a08355a4a68ba11760c4301203ca"
+ "assets": "5fe2cf090cebd0c62d188fef57547b6f"
 }

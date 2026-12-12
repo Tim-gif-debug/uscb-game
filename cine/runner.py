@@ -1,10 +1,10 @@
-# Render runner v2. Runs on the desktop inside a background Blender:  blender -b -P runner.py
+# Render runner v4. Runs on the desktop inside a background Blender:  blender -b -P runner.py
 # It reads cine/manifest.json on the cinematics branch before every clip, keeps its own code and the asset
 # library in step with that manifest, renders one clip at a time on the graphics card, and serves the results
 # on 127.0.0.1:8765 so they can be collected.
 import bpy, subprocess, os, sys, time, json, hashlib, threading, urllib.request, shutil
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-VERSION = 3
+VERSION = 4
 d = os.path.dirname(os.path.abspath(__file__)); B = bpy.app.binary_path; job = os.path.join(d, 'cine_job.py')
 BASE = 'https://raw.githubusercontent.com/Tim-gif-debug/uscb-game/cinematics/cine/'
 FR = list(range(1, 217)); NOWIN = 0x08000000
@@ -121,11 +121,35 @@ def missing(name, look):
 def run(args, log):
     lf = open(os.path.join(d, log), 'w')
     return subprocess.Popen([B, '-b', '-P', job, '--'] + args, stdout=lf, stderr=subprocess.STDOUT, creationflags=NOWIN)
+def gpu():
+    """graphics memory in MB as (used, total), or None when it cannot be read"""
+    try:
+        r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=8, creationflags=NOWIN)
+        u, t = [int(x) for x in r.stdout.strip().split('\n')[0].split(',')]; return u, t
+    except Exception: return None
 def workers(name, frames, n, look, samples):
-    out = os.path.join(d, name); ws = []
-    for i in range(n):
-        fr = frames[i::n]
-        if fr: ws.append(run(['--blend', os.path.join(d, name + '.blend'), '--out', out, '--device', 'GPU', '--look', look, '--samples', str(samples), '--stage', 'raw,mask', '--frames', ','.join(str(f) for f in fr)], '%s_w%d_log.txt' % (name, i)))
+    """render workers share one frame list and claim frames one at a time. The first worker starts alone; once it has
+    rendered two frames its graphics memory is measured and only as many more workers start as fit in what is free,
+    because workers that do not fit make every frame many times slower."""
+    out = os.path.join(d, name)
+    for k in ('raw', 'mask'):
+        q = os.path.join(out, k)
+        if os.path.isdir(q):
+            for f in os.listdir(q):
+                if f.endswith('.lock'): os.remove(os.path.join(q, f))
+    def launch(i): return run(['--blend', os.path.join(d, name + '.blend'), '--out', out, '--device', 'GPU', '--look', look, '--samples', str(samples), '--stage', 'raw,mask', '--claim', '--frames', ','.join(str(f) for f in frames)], '%s_w%d_log.txt' % (name, i))
+    g0 = gpu(); ws = [launch(0)]; extra = max(0, min(n, len(frames)) - 1)
+    try:
+        if extra and g0 and look == 'max':
+            h0 = count(name, 'raw'); t = time.time()
+            while ws[0].poll() is None and count(name, 'raw') < h0 + 2 and time.time() - t < 1200: time.sleep(2)
+            g1 = gpu()
+            if g1:
+                foot = max(400, g1[0] - g0[0]); free = g1[1] - g1[0] - 500; extra = max(0, min(extra, int(free // foot)))
+                st('%s: a worker holds %d MB of graphics memory, %d MB are free: %d more worker(s)' % (name, foot, free, extra))
+    except Exception as e: st('%s worker sizing: %r' % (name, e))
+    for i in range(extra):
+        if ws[0].poll() is None: ws.append(launch(i + 1)); time.sleep(20)
     for w in ws: w.wait()
 def clear(name, kinds):
     for k in kinds:
