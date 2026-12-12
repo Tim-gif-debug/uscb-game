@@ -417,6 +417,28 @@
      "wrap": 0.86
     }
    ]
+  },
+  {
+   "name": "y2020",
+   "md5": "3cf65b06e5f6e20cebb3cdb9d65bbcd6",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "Spring 2020. Shops close and the main distributor stops shipping.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "For about seven weeks it sends the shops no new issues.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ]
   }
  ],
  "stop": false
