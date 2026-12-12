@@ -1,0 +1,137 @@
+{
+ "clips": [
+  {
+   "name": "c1969",
+   "md5": "5d44707b5a75d3c4261405f34a2039d1",
+   "caps": [
+    {
+     "from": 18,
+     "to": 98,
+     "text": "July 20, 1969. Two men walk on the moon.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 112,
+     "to": 206,
+     "text": "More than half a billion people watch. The comics can wait until morning.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  },
+  {
+   "name": "c1954",
+   "md5": "c176d66c9446777575ac83d1b7cef4af",
+   "caps": [
+    {
+     "from": 18,
+     "to": 102,
+     "text": "1954. Parents and children have been burning comic books in schoolyards since 1948.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 118,
+     "to": 206,
+     "text": "This spring the Senate holds hearings on comics.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  },
+  {
+   "name": "g1938",
+   "md5": "058a1d52f6d9d995590bb69cfd7cb7a7",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1938. A new kind of hero reaches the newsstand, in a costume, for a dime.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Within two years the racks are full of them.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  },
+  {
+   "name": "s1956",
+   "md5": "248a546d8f69eb46f4e460fe7882f5e3",
+   "caps": [
+    {
+     "from": 18,
+     "to": 104,
+     "text": "1956. An editor brings back a hero of the 1940s and gives him a new origin out of science fiction.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 120,
+     "to": 206,
+     "text": "The Silver Age begins.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  },
+  {
+   "name": "x1991",
+   "md5": "b506ced98f6fefc79e4811a2060a0d3e",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1991. One first issue ships with five different covers.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "Buyers take all five, and it sells in the millions.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  },
+  {
+   "name": "m1998",
+   "md5": "fcc70b9074e1a3ece446c695abb4c4d6",
+   "caps": [
+    {
+     "from": 18,
+     "to": 100,
+     "text": "1998. A comic book hero opens in theaters and makes money.",
+     "y": 0.1,
+     "size": 46,
+     "wrap": 0.84
+    },
+    {
+     "from": 116,
+     "to": 206,
+     "text": "The studios start buying more.",
+     "y": 0.09,
+     "size": 46,
+     "wrap": 0.84
+    }
+   ]
+  }
+ ],
+ "stop": false
+}

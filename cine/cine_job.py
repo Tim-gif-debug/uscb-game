@@ -16,6 +16,7 @@ def log(msg):
     print(msg, flush=True)
 def device():
     S.render.engine = 'CYCLES'; S.cycles.samples = SAMPLES
+    S.render.threads_mode = 'AUTO'; S.render.use_persistent_data = True
     if DEV == 'GPU':
         p = bpy.context.preferences.addons['cycles'].preferences
         for t in ('OPTIX', 'CUDA'):
@@ -87,7 +88,7 @@ def post():
 def video():
     fps = S.render.fps; W = S.render.resolution_x*SCALE//100; H = S.render.resolution_y*SCALE//100
     W -= W % 2; H -= H % 2
-    V = bpy.data.scenes.new('encode'); V.render.resolution_x = W; V.render.resolution_y = H; V.render.resolution_percentage = 100; V.render.fps = fps
+    V = bpy.data.scenes.new('encode'); V.render.resolution_x = W; V.render.resolution_y = H; V.render.resolution_percentage = int(arg('--vscale', '100')); V.render.fps = fps
     V.frame_start = FR[0]; V.frame_end = FR[-1]
     ed = V.sequence_editor_create()
     files = ['%04d.png' % f for f in FR]
@@ -108,7 +109,7 @@ def video():
     r = V.render; im = r.image_settings
     try: im.media_type = 'VIDEO'
     except Exception as e: log('media_type: %s' % e)
-    im.file_format = 'FFMPEG'; r.ffmpeg.format = 'MPEG4'; r.ffmpeg.codec = 'H264'; r.ffmpeg.constant_rate_factor = 'HIGH'; r.ffmpeg.ffmpeg_preset = 'GOOD'; r.ffmpeg.gopsize = fps; r.ffmpeg.audio_codec = 'NONE'
+    im.file_format = 'FFMPEG'; r.ffmpeg.format = 'MPEG4'; r.ffmpeg.codec = 'H264'; r.ffmpeg.constant_rate_factor = arg('--crf', 'HIGH'); r.ffmpeg.ffmpeg_preset = 'GOOD'; r.ffmpeg.gopsize = fps; r.ffmpeg.audio_codec = 'NONE'
     V.view_settings.view_transform = 'Standard'; V.view_settings.look = 'None'
     r.filepath = os.path.join(OUT, arg('--name', 'clip')+'.mp4'); r.use_file_extension = False
     bpy.ops.render.render(animation=True, scene=V.name)
