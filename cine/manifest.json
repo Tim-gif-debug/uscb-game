@@ -26,6 +26,136 @@
    "parts": 3
   },
   {
+   "name": "b1940",
+   "md5": "b442ab6afb314d8d3242425d88ff5da9",
+   "caps": [
+    {
+     "from": 14,
+     "to": 66,
+     "text": "Around 1940. Young artists pencil and ink whole stories at rows of drawing tables.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 74,
+     "to": 128,
+     "text": "Many of them are still in their teens or early twenties.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 144,
+   "frames": 144,
+   "parts": 5
+  },
+  {
+   "name": "b1962",
+   "md5": "8d3f1e9ace0cd9445c926d442a4861a9",
+   "caps": [
+    {
+     "from": 14,
+     "to": 66,
+     "text": "Early 1960s. The whole staff fits in one small office.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 74,
+     "to": 128,
+     "text": "The editor talks a plot through, and the artist draws it from that.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 144,
+   "frames": 144,
+   "parts": 2
+  },
+  {
+   "name": "b1975",
+   "md5": "3f6601b33eb106908c35febe24b354b9",
+   "caps": [
+    {
+     "from": 14,
+     "to": 66,
+     "text": "Mid 1970s. The staff has grown, and every page passes through many hands.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 74,
+     "to": 128,
+     "text": "Pencils, inks, letters and color each have their own desk.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 144,
+   "frames": 144,
+   "parts": 6
+  },
+  {
+   "name": "b1995",
+   "md5": "659c4f70596109f8c34c4a4e2bf41c2b",
+   "caps": [
+    {
+     "from": 14,
+     "to": 66,
+     "text": "Mid 1990s. Coloring moves onto computer screens.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 74,
+     "to": 128,
+     "text": "The drawing table stays in the corner.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 144,
+   "frames": 144,
+   "parts": 2
+  },
+  {
+   "name": "b2010",
+   "md5": "02eaa13826b65c122d6b8cc53cad7582",
+   "caps": [
+    {
+     "from": 14,
+     "to": 66,
+     "text": "About 2010. Pages arrive over the internet.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    },
+    {
+     "from": 74,
+     "to": 128,
+     "text": "Many artists work from home and rarely see the office.",
+     "y": 0.9,
+     "size": 44,
+     "wrap": 0.86
+    }
+   ],
+   "look": "max",
+   "samples": 144,
+   "frames": 144,
+   "parts": 2
+  },
+  {
    "name": "y1941",
    "md5": "325b2e6e58cd9dde78e0fedefef999d6",
    "caps": [
@@ -126,9 +256,21 @@
  ],
  "stop": false,
  "workers": 3,
+ "close_apps": {
+  "id": "comfy-lmstudio-1212",
+  "names": [
+   "Comfy Desktop.exe",
+   "LM Studio.exe",
+   "lms.exe"
+  ],
+  "cmdline": [
+   "*ComfyUI*main.py*",
+   "*\\.lmstudio\\*"
+  ]
+ },
  "code": {
-  "runner.py": "30d4418847dac0857b375befdaa75e78",
+  "runner.py": "8bbb3e7782b1d3bdee7680383513e71d",
   "cine_job.py": "bcf27a7676d36cec867a9cddc00d4213"
  },
- "assets": "5fe2cf090cebd0c62d188fef57547b6f"
+ "assets": "5e85d3a84ca034b0c811440039f66da2"
 }
