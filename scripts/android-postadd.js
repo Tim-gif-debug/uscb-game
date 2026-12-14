@@ -1,5 +1,5 @@
-// Runs once after \`npx cap add android\`. Sets portrait orientation, the home-screen name,
-// and release signing from the keystore that Codemagic injects.
+// Runs once after `npx cap add android`. Sets orientation, full screen,
+// the home-screen name, and release signing from the keystore that Codemagic injects.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'android');
 
@@ -26,11 +26,12 @@ if (!gradle.includes('CM_KEYSTORE_PATH')) {
   fs.writeFileSync(gradlePath, gradle);
 }
 
-// 2. Portrait only
+// 2. Orientation (portrait by default, sensorLandscape when ANDROID_ORIENTATION says so)
+const orientation = process.env.ANDROID_ORIENTATION || 'portrait';
 const manifestPath = path.join(root, 'app', 'src', 'main', 'AndroidManifest.xml');
 let manifest = fs.readFileSync(manifestPath, 'utf8');
 if (!manifest.includes('screenOrientation')) {
-  manifest = manifest.replace('<activity', '<activity\n            android:screenOrientation="portrait"');
+  manifest = manifest.replace('<activity', '<activity\n            android:screenOrientation="' + orientation + '"');
 }
 fs.writeFileSync(manifestPath, manifest);
 
@@ -40,4 +41,4 @@ const stringsPath = path.join(root, 'app', 'src', 'main', 'res', 'values', 'stri
 let strings = fs.readFileSync(stringsPath, 'utf8');
 strings = strings.replace(/<string name="app_name">[^<]*<\/string>/, '<string name="app_name">' + appName + '</string>');
 fs.writeFileSync(stringsPath, strings);
-console.log('Android project patched: signing, versions, portrait, name.');
+console.log('Android project patched: signing, versions, ' + orientation + ', name.');
