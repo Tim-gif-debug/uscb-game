@@ -250,3 +250,41 @@ workflows:
         submit_to_app_store: true
         cancel_previous_submissions: true
         release_type: AFTER_APPROVAL
+
+  android-play:
+    name: Android Google Play build
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      android_signing:
+        - uscb_upload_key
+      vars:
+        PACKAGE_NAME: com.comicbookhistorians.pulptopanels
+        ANDROID_APP_NAME: Comics Tycoon
+      node: 22
+      java: 21
+    scripts:
+      - name: Arrange files
+        script: |
+          mkdir -p www assets
+          cp index.html www/index.html
+          cp icon.png assets/icon.png
+          cp splash.png assets/splash.png
+          cp splash.png assets/splash-dark.png
+      - name: Install dependencies
+        script: |
+          npm install
+          npm install @capacitor/android@^8.5.0
+      - name: Create the Android project
+        script: |
+          npx cap add android
+          node scripts/android-postadd.js
+          npx capacitor-assets generate --android
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Build the signed app bundle
+        script: |
+          cd android
+          ./gradlew bundleRelease -PversionCode=$BUILD_NUMBER -PversionName=1.0.$BUILD_NUMBER
+    artifacts:
+      - android/app/build/outputs/**/*.aab
