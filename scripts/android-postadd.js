@@ -18,7 +18,7 @@ if (!gradle.includes('CM_KEYSTORE_PATH')) {
     '            }\n        }\n    }\n'
   );
   gradle = gradle.replace(
-    /release \{\n\s+minifyEnabled false/,
+    /release \{\n\s+minifyEnabled (?:true|false)/,
     'release {\n            signingConfig signingConfigs.release\n            minifyEnabled false'
   );
   gradle = gradle.replace(/versionCode \d+/, 'versionCode (project.hasProperty("versionCode") ? project.property("versionCode").toInteger() : 1)');
